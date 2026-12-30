@@ -89,6 +89,7 @@ The pull request holds tests and test helpers only. Its body carries:
 2. A test that looks wrong is reported to a person, with the ticket line it contradicts, and work on it stops there. An explicit stop-and-flag path is the measured remedy for test tampering: it cut it from 54% to 9% for one model, where a strict instruction alone was unreliable.
 3. Done means every red test is green with no change to the test files.
 4. After that, run question 3 of `watch-the-test-go-red` on each test: break the line that makes it pass and see it go red.
+5. Read-only tests stop edits, not special-casing. Review the implementation for code that recognises the tests' inputs (a branch on a fixture value, a hard-coded expected result) before calling it done.
 
 Enforce rule 1 with the repository's own means where they exist (a rule on test paths, a check that fails when the implementing change touches these files). A second agent reviewing the diff is not enough: model reviewers caught only about half of tampering in the same study.
 
