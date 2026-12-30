@@ -1,6 +1,6 @@
 ---
 name: watch-the-test-go-red
-description: The gate an agent runs before it adds or changes a test, and the same gate applied to a test that already exists. A test is kept only when it names a realistic regression no other test catches, runs the project's own code for real (mocks only at true boundaries, never the project's own modules), sits at the cheapest level where the behaviour is visible, and has been seen to go red when the guarded line is broken. Repo-agnostic; discovers and binds to the target repo's runner, levels and lint rules first. Use before any change to what a test asserts or sets up, down to one case added to a parameterized test, when reviewing agent-written tests, and when asked whether an existing test, file or suite is worth keeping. Sister skill to `reproduce-dont-retry` (a test that fails intermittently) and `assert-what-the-user-sees` (browser tests). Composes with `make-illegal-states-unrepresentable` and `parse-dont-validate`: a bug class the types rule out needs no test.
+description: The gate an agent runs before it adds or changes a test, and the same gate applied to a test that already exists. A test is kept only when it names a realistic regression no other test catches, runs the project's own code for real (mocks only at true boundaries, never the project's own modules), sits at the cheapest level where the behaviour is visible, and has been seen to go red when the guarded line is broken. Repo-agnostic; discovers and binds to the target repo's runner, levels and lint rules first. Use before any change to what a test asserts or sets up, down to one case added to a parameterized test, when reviewing agent-written tests, and when asked whether an existing test, file or suite is worth keeping. Sister skills: `test-the-ticket-not-the-code` (tests before the code exists), `ask-why-nothing-went-red` (a bug shipped past the suite), `reproduce-dont-retry` (a test that fails intermittently), `assert-what-the-user-sees` (browser tests). Composes with `make-illegal-states-unrepresentable` and `parse-dont-validate`: a bug class the types rule out needs no test.
 ---
 
 # watch-the-test-go-red
@@ -36,6 +36,7 @@ The rules are repo-agnostic; the repository supplies the facts. Read them from t
 - **The catalogue:** whether the repository keeps a list of the defects it has shipped. See [references/mistakes-we-make.md](references/mistakes-we-make.md).
 
 Persist the binding in the repository's own agent instructions so the next run reads it.
+The repository's own facts carry most of the value here: its levels, its boundary, and above all its catalogue of shipped defects. Generic testing advice changes little; knowing where this system breaks changes what gets tested.
 
 ## The gate
 
@@ -77,9 +78,15 @@ For a bug fix, the code before the fix is the broken line.
 Do this for every test and for every group of parameterized rows.
 A test or a row that stays green guards nothing: rewrite it to assert an outcome, or delete it.
 
-Mutation testing automates this question across a suite: it breaks production lines one at a time and reports every break that no test noticed.
-Where the repository has such a tool, a surviving mutant on a line you claim to guard is a failed question 3.
+Mutation testing automates this question: it breaks production lines one at a time and reports every break that no test noticed.
+Run it on the lines a change touches, not on the whole suite, and read the surviving mutants; do not chase a score.
+A surviving mutant on a line you claim to guard is a failed question 3.
 It does not answer question 1: an unguarded line is information, not a defect.
+
+**What red does not prove.** A test that goes red can fail; it may still assert the wrong thing.
+A test whose expected value was taken from running the code agrees with the code's bugs.
+Take every expected value from the specification, the ticket or a hand calculation, never from the current output.
+When the code does not exist yet, use `test-the-ticket-not-the-code`.
 
 ## Tests that guard nothing
 

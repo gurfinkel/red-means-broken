@@ -25,7 +25,8 @@ Find, from the repository: where browser tests live and how neighbouring files a
 - After an interaction, assert on a change in the user interface. Do not assert that a request resolved.
 - Select elements the way a user finds them (label, text, test id), scoped to a small container.
 - Each test creates the state it reads and passes alone and in any order.
-- No fixed waits. Wait for the specific element or text.
+- No fixed waits and no waiting for the network to go idle. Wait for the specific element or text, with the driver's own retrying assertions. Asynchronous waits are the leading cause of flaky UI tests in every published study.
+- Never repair a failing browser test by loosening its assertion or marking it skipped or to-be-fixed. Some agent tooling does this on its own; turn that off or review what it changed.
 - Keep working until every test passes. Do not hand a failing test back.
 
 ## Steps
@@ -40,7 +41,7 @@ Write the test using the patterns of neighbouring files. Run that one file with 
 
 ### 3. Prove it does not flake
 
-When the file passes, run it ten times over (with Playwright, `--repeat-each 10 --retries 0`). One failure in any run is a real failure: go back to step 2. For a test that later turns flaky in CI, use `reproduce-dont-retry`.
+When the file passes, run it ten times over (with Playwright, `--repeat-each 10 --retries 0`). One failure in any run is a real failure: go back to step 2. Ten clean runs exclude only failure rates above roughly one in four, so this step catches gross flakiness and no more; the rules above are what keep the test stable. For a test that later turns flaky in CI, use `reproduce-dont-retry`.
 
 ### 4. Report
 

@@ -121,6 +121,7 @@ If the race is in product code, the flake found a real defect: fix the product a
 Run the step 3 loop on the fixed code under the conditions that reproduced the failure.
 If it failed about 1 run in k, you need about 3k consecutive passes for 95% confidence, because (1 − 1/k)^(3k) ≈ 5%. Use **N = max(3k, 20)**.
 With no rate estimate, run 50 and say so.
+Know what a loop proves: N clean runs exclude only failure rates above about 3/N. Twenty runs exclude rates above 15%, fifty above 6%. No affordable loop proves a test is not flaky; it proves this cause is gone at the rate you measured.
 Any failure sends you back to step 4.
 Finish with one run of the surrounding suite.
 
