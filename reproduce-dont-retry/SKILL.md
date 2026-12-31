@@ -1,6 +1,6 @@
 ---
 name: reproduce-dont-retry
-description: Procedure for a test that fails intermittently, passes on re-run, or fails only in CI. Measure the failure rate from raw CI run data, reproduce it locally before changing anything, fix the root cause (never a sleep, a retry, a longer timeout or a weaker assertion), and prove the fix with a run loop sized to the measured rate. Stabilising is one of three valid endings: the test may instead be moved to a cheaper level, or proposed for deletion when it fails the gate in `watch-the-test-go-red`. Repo-agnostic; binds to the target repo's runner and CI first. Use when a test is flaky, when a CI run went red and green on the same commit, or when asked to deflake or stabilise a test.
+description: Procedure for a test that fails intermittently, passes on re-run, or fails only in CI. Measure the failure rate from raw CI run data, reproduce it locally before changing anything, fix the root cause (never a sleep, a retry, a longer timeout or a weaker assertion), and prove the fix with a run loop sized to the measured rate. A flaky test ends one of two ways: the test is fixed, or the product defect it exposed is fixed. Whether the test guards anything at all is a separate question, settled first with the gate in `watch-the-test-go-red`. Repo-agnostic; binds to the target repo's runner and CI first. Use when a test is flaky, when a CI run went red and green on the same commit, or when asked to deflake or stabilise a test.
 ---
 
 # reproduce-dont-retry
@@ -16,11 +16,24 @@ Three rules, in order:
 2. **Fix the root cause.** Sleeps, raised timeouts, retries and weakened assertions hide the failure.
 3. **Validate with an N-run loop.** One green run proves nothing about an intermittent failure.
 
+A flaky test ends one of two ways, and never stays flaky:
+
+- **the test is at fault** → the test is fixed and stops being flaky;
+- **the product is at fault** → the test showed a real timing defect; the product is fixed and the test is kept.
+
 Before any of these: **measure, don't assume.** Whether the failure is flaky or deterministic, and its rate, are facts to establish from run data, never inherited from an alert, a dashboard label or a guess.
 
 ## Bind to the repo first
 
 Find, from the CI configuration and the test scripts: the workflow and job that run the test; how to list its runs and read a job's log, including earlier attempts of a re-run; the command that runs one test, one file and the whole suite; and how CI differs from a laptop (workers, shards, services, operating system, timezone).
+
+## First: does the test guard anything?
+
+This question has nothing to do with flakiness, and it comes before any work on the flake.
+Run the gate in `watch-the-test-go-red` on the test as it stands: name the regression it catches, look for another test that already catches it, break the guarded line and see whether the test goes red.
+
+A test that fails the gate is useless whether it is flaky or stable. It leaves under that skill's rules, and this procedure stops here: no measuring, no reproduction, no fix.
+A test that passes the gate is worth its place, and everything below is about making it reliable.
 
 ## 1. Measure the rate from run data
 
@@ -86,22 +99,18 @@ If nothing reproduces, ask what the runner has that your machine lacks: a coarse
 
 When the test file is unchanged and the cause is not obvious, find when it started: take the last-green to first-red boundary from step 1 and read the commits between. `git bisect run` is safe only when the failure is deterministic; for an intermittent one, a lucky pass sends it down the wrong path.
 
-## 5. Decide the outcome
+## 5. Decide whose fault it is
 
-A flaky test has proven its cost and not its value. Apply the gate from `watch-the-test-go-red`, with more force than to a new test:
+One question separates the two endings:
 
-> **What realistic regression does this test catch that no existing test already catches?**
+> **Can a real user or caller hit the same timing?**
 
-| Outcome | When |
-|---|---|
-| **Fix it** | It guards a real regression at about the right cost |
-| **Re-level it** | Worth guarding, but the flake comes from the level it runs at |
-| **Delete it** | You cannot name the regression, or another test catches it |
+| Answer | At fault | Do |
+|---|---|---|
+| **No, only the test can** | The test: it does not wait for the work it started, shares state with a neighbour, asserts an order nobody promised, reads the real clock | Fix the test. It checks the same behaviour afterwards and passes every time |
+| **Yes** | The product: an answer sent before the write is finished, two requests that corrupt each other, a missing lock | Fix the product and keep the test |
 
-**Delete.** Shapes that fail the gate: a smoke test asserting a precondition every sibling already needs; a thinner duplicate of an existing test; an assertion on a vendor's eventual consistency; a test skipped everywhere but CI.
-Deletion needs explicit approval. Name what still catches the behaviour, with file and line, or say plainly what is lost. Never delete to turn a red build green.
-
-**Re-level.** A round trip through a real broker, browser or vendor to prove logic a direct call could prove tests the transport, and the transport is where the nondeterminism lives. Move the test down the cost ladder, run the gate on the replacement, and validate it at its new level.
+Fixing the test sometimes means moving it. A round trip through a real broker, browser or vendor to prove logic a direct call could prove tests the transport, and the transport is where the nondeterminism lives. Move the test down the cost ladder, run the gate on the replacement, and validate it at its new level.
 
 ## 6. Fix the cause, never mask it
 
@@ -112,9 +121,9 @@ Deletion needs explicit approval. Name what still catches the behaviour, with fi
 | A retry | Only for external infrastructure that is truly nondeterministic, with a linked issue; never for product code under test |
 | A skip or quarantine | Only with explicit approval and a linked issue |
 | A looser assertion | Make the data deterministic and keep the assertion strict |
-| Hardening a test that should not exist | Go back to step 5 |
+| Hardening a test that guards nothing | Go back to the gate before step 1 |
 
-If the race is in product code, the flake found a real defect: fix the product and say so.
+When step 5 says the product is at fault, the flake found a real defect: fix the product, keep the test, and say so.
 
 ## 7. Validate with an N-run loop
 
@@ -131,19 +140,20 @@ A person reads the report to decide what happens next, so it opens with the read
 
 ```text
 READ THIS FIRST
-At fault:        the test | the product | the environment, in one plain sentence
-Done:            fixed | re-levelled | deleted | nothing yet
+At fault:        the test | the product, in one plain sentence
+Done:            test fixed | test moved to <level> | product fixed | nothing yet
 Proven:          <the failure rate the validation runs exclude, or "analytical only">
-Decide:          <a deletion to approve, a product defect to ticket, or nothing>
+Decide:          <what needs a person, or nothing>
 
 EVIDENCE
 Test:            <file> › <name>
 Observed in CI:  <failures>/<runs> over <period>, from run data
 Local repro:     <command and conditions> | not reproducible locally
 Root cause:      <one or two sentences>
-Outcome:         fixed | re-levelled (<from> → <to>) | deleted
-Change:          <what changed and why it removes the cause; for a deletion, what still covers the behaviour>
-Validation:      <N>/<N> under repro conditions | <N>/<N> at the new level | analytical only | n/a, deleted
+Guards:          <the regression the test catches, and the break it went red under>
+Outcome:         test fixed | test moved (<from> → <to>) | product fixed
+Change:          <what changed and why it removes the cause>
+Validation:      <N>/<N> under repro conditions | <N>/<N> at the new level | analytical only
 Follow-ups:      <product defect found, sibling tests with the same pattern, or none>
 ```
 
