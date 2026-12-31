@@ -76,7 +76,16 @@ More than one can apply. Give each with its evidence: the test's file and line, 
 
 ### 7. Report
 
+A person reads the report to decide what happens next, so it opens with the reading. Write that part last; it adds nothing to the fields under it.
+
 ```text
+READ THIS FIRST
+Testing gap:   yes | no | partly, and which verdict in one plain sentence
+Catches it now: <the test, rule or control that goes red on the old code | nothing yet>
+Still exposed: <siblings not fixed, a process gap left open | nothing>
+Decide:        <what needs a person's approval, or nothing>
+
+EVIDENCE
 Defect:        <one sentence: wrong line, trigger, effect>
 Introduced by: <change>
 Reproduced:    <test file › name, level> | could not be reproduced by a test

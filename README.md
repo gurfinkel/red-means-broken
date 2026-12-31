@@ -5,12 +5,14 @@ Five testing skills for [Claude Code](https://claude.com/claude-code) and other 
 | The situation | Skill |
 |---|---|
 | A ticket asks for tests before the code exists; open a red, tests-only draft pull request | [`test-the-ticket-not-the-code`](./test-the-ticket-not-the-code) |
-| Adding or changing a test for code that exists; judging an old test, a file or a whole suite | [`watch-the-test-go-red`](./watch-the-test-go-red) |
+| Adding or changing a test for code that exists; validating the tests of a pull request; judging an old test, a file or a whole suite | [`watch-the-test-go-red`](./watch-the-test-go-red) |
 | A bug reached users: should a test have caught it, and why did none? | [`ask-why-nothing-went-red`](./ask-why-nothing-went-red) |
 | A test fails now and then, or only in CI | [`reproduce-dont-retry`](./reproduce-dont-retry) |
 | The regression lives in the browser and a browser test is warranted | [`assert-what-the-user-sees`](./assert-what-the-user-sees) |
 
 Each skill is repo-agnostic. Its first step reads the target repository and binds the rules to that repository's runner, levels and lint rules.
+
+Every report opens with a short "Read this first" block for the person who decides what happens next; the evidence it is drawn from follows unchanged.
 
 ## Why these rules
 

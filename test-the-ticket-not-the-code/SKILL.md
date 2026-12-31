@@ -78,6 +78,7 @@ Each test must fail, and the reason must be the missing behaviour.
 
 The pull request holds tests and test helpers only. Its body carries:
 
+- one opening line for the reader, written last: how many tests, how many fail for the right reason, how many are unvalidated, how many ticket lines have no test, how many questions are open;
 - a table: ticket line → test → failure observed in step 6;
 - the tests whose failure is "entry point does not exist", listed as unvalidated;
 - the open questions put on the ticket;

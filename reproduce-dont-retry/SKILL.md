@@ -127,7 +127,16 @@ Finish with one run of the surrounding suite.
 
 ## 8. Report
 
+A person reads the report to decide what happens next, so it opens with the reading. Write that part last; it adds nothing to the fields under it.
+
 ```text
+READ THIS FIRST
+At fault:        the test | the product | the environment, in one plain sentence
+Done:            fixed | re-levelled | deleted | nothing yet
+Proven:          <the failure rate the validation runs exclude, or "analytical only">
+Decide:          <a deletion to approve, a product defect to ticket, or nothing>
+
+EVIDENCE
 Test:            <file> › <name>
 Observed in CI:  <failures>/<runs> over <period>, from run data
 Local repro:     <command and conditions> | not reproducible locally

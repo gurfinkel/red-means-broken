@@ -1,6 +1,6 @@
 ---
 name: watch-the-test-go-red
-description: The gate an agent runs before it adds or changes a test, and the same gate applied to a test that already exists. A test is kept only when it names a realistic regression no other test catches, runs the project's own code for real (mocks only at true boundaries, never the project's own modules), sits at the cheapest level where the behaviour is visible, and has been seen to go red when the guarded line is broken. Repo-agnostic; discovers and binds to the target repo's runner, levels and lint rules first. Use before any change to what a test asserts or sets up, down to one case added to a parameterized test, when reviewing agent-written tests, and when asked whether an existing test, file or suite is worth keeping. Sister skills: `test-the-ticket-not-the-code` (tests before the code exists), `ask-why-nothing-went-red` (a bug shipped past the suite), `reproduce-dont-retry` (a test that fails intermittently), `assert-what-the-user-sees` (browser tests). Composes with `make-illegal-states-unrepresentable` and `parse-dont-validate`: a bug class the types rule out needs no test.
+description: The gate an agent runs before it adds or changes a test, and the same gate applied to a test that already exists. A test is kept only when it names a realistic regression no other test catches, runs the project's own code for real (mocks only at true boundaries, never the project's own modules), sits at the cheapest level where the behaviour is visible, and has been seen to go red when the guarded line is broken. Repo-agnostic; discovers and binds to the target repo's runner, levels and lint rules first. Use before any change to what a test asserts or sets up, down to one case added to a parameterized test, when reviewing agent-written tests, when asked to validate the tests of a pull request, and when asked whether an existing test, file or suite is worth keeping. Sister skills: `test-the-ticket-not-the-code` (tests before the code exists), `ask-why-nothing-went-red` (a bug shipped past the suite), `reproduce-dont-retry` (a test that fails intermittently), `assert-what-the-user-sees` (browser tests). Composes with `make-illegal-states-unrepresentable` and `parse-dont-validate`: a bug class the types rule out needs no test.
 ---
 
 # watch-the-test-go-red
@@ -164,7 +164,50 @@ The same three questions, asked of the test as it stands:
 2. Find a second test that catches the same regression. If one exists, the thinner one fails.
 3. Break the guarded line and run it. If it stays green, it fails.
 
-For a whole suite, measure before judging:
+A test whose red comes from a dependency and not from the project's code fails question 1 where it stands: no line of the project guards it.
+When the project relies on that behaviour, test the project code that depends on it (the handler that maps the library's error, the caller that passes the value on). Otherwise it fails.
+
+### The tests of one change
+
+For a pull request or a branch, run the gate in both directions and leave every file as you found it:
+
+- **Each test in the diff** → the three questions above, and the source of every expected value: the ticket or specification, or the code's current output (see "What red does not prove").
+- **Each line of product code in the diff** → break it and run the suite. A break that no test turns red is a surviving break.
+
+A surviving break shows a gap, not yet a missing test.
+Put question 1 to each one: is there a realistic regression here, and which.
+Wiring with no branch and no data usually has none.
+
+A test gets exactly one verdict: **keep**, **rewrite** (to assert an outcome, or through the project code that owns the behaviour), **fold** into a neighbour as a row, **move** down the ladder, or **delete**.
+A doubt goes into the row's evidence, never into the verdict.
+
+### The report of a validation
+
+A person reads the report to decide what happens next, so it opens with the reading and carries the evidence under it.
+Write the opening last. It adds nothing to the evidence: every sentence in it cites a row number or a listed break.
+
+```text
+READ THIS FIRST
+Tests:      <n> in the diff: <n> keep (rows), <n> rewrite (rows), <n> fold (rows), <n> move (rows), <n> delete (rows).
+            <n> stayed green under every break (rows).
+Proves the change: yes | no
+            <each behaviour the change claims> → <the test that goes red without it | no test>
+Act on:     1. <test to add, rewrite or delete; its level; the rows or breaks it settles>
+            2. ...
+Skipped on purpose: <surviving break> → <why no realistic regression>
+Weakens this report: <no ticket given, a level not run, lines not broken | nothing>
+
+EVIDENCE
+Tests:      one row each: test → regression guarded → line broken → went red (message) → source of expected value → verdict
+Surviving breaks: file, the break, realistic regression (yes: which | no: why)
+Other findings: determinism, repository rules
+```
+
+"Act on" is ordered by exposure: the path a user takes most, with the least guarding it, comes first.
+
+### A whole suite
+
+Measure before judging:
 
 - count the test files that replace the project's own modules;
 - read the history of red runs in CI and classify each: a test catching a product defect, a test broken by its own assumptions, tooling, or a flake;
@@ -194,4 +237,5 @@ If you cannot write that line, the test does not belong in the pull request.
 □ Each test sits at the lowest level where its outcome is visible.
 □ No sleeps, no real network, no unpinned absolute dates, no skips without an issue.
 □ The pull request body has one line per group of tests.
+□ A validation report opens with "Read this first", and each of its sentences cites the evidence below it.
 ```
