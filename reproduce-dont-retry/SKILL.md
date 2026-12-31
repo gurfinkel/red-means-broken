@@ -30,10 +30,10 @@ Find, from the CI configuration and the test scripts: the workflow and job that 
 ## First: does the test guard anything?
 
 This question has nothing to do with flakiness, and it comes before any work on the flake.
-Run the gate in `watch-the-test-go-red` on the test as it stands: name the regression it catches, look for another test that already catches it, break the guarded line and see whether the test goes red.
+Run the checklist "is this test useless?" in `watch-the-test-go-red` on the test as it stands.
 
-A test that fails the gate is useless whether it is flaky or stable. It leaves under that skill's rules, and this procedure stops here: no measuring, no reproduction, no fix.
-A test that passes the gate is worth its place, and everything below is about making it reliable.
+A test for which an item is shown is useless whether it is flaky or stable. Report it with the item and its evidence, and stop here: no measuring, no reproduction, no fix. It is deleted when the person you are working for says so.
+A test for which no item can be shown is worth its place, and everything below is about making it reliable.
 
 ## 1. Measure the rate from run data
 

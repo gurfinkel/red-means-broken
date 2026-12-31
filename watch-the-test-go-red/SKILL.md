@@ -158,14 +158,33 @@ Reach for a browser only when the regression lives there, and then use `assert-w
 
 ## Validating tests that already exist
 
-The same three questions, asked of the test as it stands:
+The three questions, asked of a test as it stands, come down to one checklist.
+A test is useless when one item is shown. An item is shown by something you ran or read, with the evidence written down, never by judgement.
 
-1. Name the regression it catches. If you cannot, it fails.
-2. Find a second test that catches the same regression. If one exists, the thinner one fails.
-3. Break the guarded line and run it. If it stays green, it fails.
+### The checklist: is this test useless?
 
-A test whose red comes from a dependency and not from the project's code fails question 1 where it stands: no line of the project guards it.
-When the project relies on that behaviour, test the project code that depends on it (the handler that maps the library's error, the caller that passes the value on). Otherwise it fails.
+**It cannot fail**
+
+1. **Green under every break.** Each line of project code the test runs is broken, one at a time, and the test stays green every time.
+2. **Green on the old bug.** Read the commit that added the test. If it was added with a bug fix, revert the fix: the test still passes.
+
+**It can fail, but not because the product broke**
+
+3. **It asserts calls, not outcomes.** Every assertion is on which of the project's functions ran, how often, in what order or with what arguments.
+4. **It replaces the code it claims to test.** The project module that holds the behaviour is mocked.
+5. **The code supplies its own expected value.** The expectation is a constant imported from the code and used on both sides, a snapshot, or output copied from a run.
+6. **Its red comes from a dependency.** It goes red when a library's or a stub's behaviour is changed and stays green under every break of project code. When the project relies on that behaviour, the test that is missing is one of the project code that depends on it: the handler that maps the library's error, the caller that passes the value on.
+7. **It matches text.** It reads another file's source and matches a string, or it only restates a mapping from code to wording.
+
+**Another test already does it**
+
+8. **Duplicate.** Every break that turns it red also turns one named other test red.
+
+**Not proof.** No coverage, flakiness, slowness, age, and how often it has failed. A coverage report may list the lines to break for item 1; a test with no reported coverage is not thereby useless. A flaky test goes to `reproduce-dont-retry`, a slow one down the cost ladder.
+
+**Item 1 is only as complete as its breaks.** Write down every line the test runs and every break tried on it. Where a mutation tool exists, run it restricted to those lines. Two validations that try different breaks reach different verdicts on the same test, and the list is what lets a reader see why.
+
+A test for which no item can be shown is kept.
 
 ### The tests of one change
 
@@ -187,6 +206,8 @@ That exemption ends where the break leaves a behaviour the change claims unreach
 
 A test gets exactly one verdict: **keep**, **rewrite** (to assert an outcome, or through the project code that owns the behaviour), **fold** into a neighbour as a row, **move** down the ladder, or **delete**.
 A doubt goes into the row's evidence, never into the verdict.
+A verdict of rewrite or delete names the checklist item and its evidence; without an item the verdict is keep.
+Rewrite means an item holds and the behaviour the test aimed at is left unguarded. Delete means an item holds and nothing is lost.
 
 ### The report of a validation
 
@@ -207,7 +228,7 @@ Skipped on purpose: <surviving break> → <why no realistic regression>
 Weakens this report: <no ticket given, a level not run, lines not broken | nothing>
 
 EVIDENCE
-Tests:      one row each: test → regression guarded → line broken → went red (message) → source of expected value → verdict
+Tests:      one row each: test → regression guarded → line broken → went red (message) → source of expected value → verdict (rewrite and delete with the checklist item)
 Breaks:     one row each, surviving or not: id → file and line → what was changed → levels run → tests that went red, or none
             → for a surviving break: realistic regression (yes: which | no: why)
 Lines not broken: <which, and why>
@@ -227,6 +248,7 @@ Measure before judging:
 A test that fails the gate is rewritten to assert an outcome, folded into a neighbour as a parameterized row, moved down the ladder, or proposed for deletion.
 
 Deletion needs explicit approval from the person you are working for.
+The approval is given on the report: the person reads the item and its evidence and says which verdicts to apply. Nothing is deleted while validating.
 Say what still catches the behaviour, with file and line, or say plainly what coverage is lost.
 Never delete a test to turn a red build green.
 
