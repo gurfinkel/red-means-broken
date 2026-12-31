@@ -183,6 +183,7 @@ Commit messages, code style, comments, the wording of the pull request, the size
 A surviving break shows a gap, not yet a missing test.
 Put question 1 to each one: is there a realistic regression here, and which.
 Wiring with no branch and no data usually has none.
+That exemption ends where the break leaves a behaviour the change claims unreachable: a window never mounted, a handler never attached, a route never registered. Such a break is a realistic regression however simple the line.
 
 A test gets exactly one verdict: **keep**, **rewrite** (to assert an outcome, or through the project code that owns the behaviour), **fold** into a neighbour as a row, **move** down the ladder, or **delete**.
 A doubt goes into the row's evidence, never into the verdict.
