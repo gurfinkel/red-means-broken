@@ -174,6 +174,12 @@ For a pull request or a branch, run the gate in both directions and leave every 
 - **Each test in the diff** → the three questions above, and the source of every expected value: the ticket or specification, or the code's current output (see "What red does not prove").
 - **Each line of product code in the diff** → break it and run the suite. A break that no test turns red is a surviving break.
 
+A break survives only when every level whose tests load the changed file has run and stayed green.
+A level that was not run is written against the break as "not run at <level>", and that break is not called surviving.
+
+A validation reports on the tests and on nothing else.
+Commit messages, code style, comments, the wording of the pull request, the size of the suite and anything else that does not bear on whether the tests guard the change are neither looked for nor reported.
+
 A surviving break shows a gap, not yet a missing test.
 Put question 1 to each one: is there a realistic regression here, and which.
 Wiring with no branch and no data usually has none.
@@ -185,6 +191,7 @@ A doubt goes into the row's evidence, never into the verdict.
 
 A person reads the report to decide what happens next, so it opens with the reading and carries the evidence under it.
 Write the opening last. It adds nothing to the evidence: every sentence in it cites a row number or a listed break.
+The opening names behaviours and files in plain words. A row number or a break id follows the words in brackets and never stands in for them.
 
 ```text
 READ THIS FIRST
@@ -199,8 +206,10 @@ Weakens this report: <no ticket given, a level not run, lines not broken | nothi
 
 EVIDENCE
 Tests:      one row each: test → regression guarded → line broken → went red (message) → source of expected value → verdict
-Surviving breaks: file, the break, realistic regression (yes: which | no: why)
-Other findings: determinism, repository rules
+Breaks:     one row each, surviving or not: id → file and line → what was changed → levels run → tests that went red, or none
+            → for a surviving break: realistic regression (yes: which | no: why)
+Lines not broken: <which, and why>
+Other findings on the tests: determinism, the repository's rules for tests
 ```
 
 "Act on" is ordered by exposure: the path a user takes most, with the least guarding it, comes first.
