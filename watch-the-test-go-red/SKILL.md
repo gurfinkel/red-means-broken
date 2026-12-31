@@ -192,6 +192,7 @@ A doubt goes into the row's evidence, never into the verdict.
 A person reads the report to decide what happens next, so it opens with the reading and carries the evidence under it.
 Write the opening last. It adds nothing to the evidence: every sentence in it cites a row number or a listed break.
 The opening names behaviours and files in plain words. A row number or a break id follows the words in brackets and never stands in for them.
+Where the session has the reader's own writing instructions, the opening follows them. They may change its order and wording, never its content.
 
 ```text
 READ THIS FIRST
